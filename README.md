@@ -3,6 +3,8 @@
 [English](#english) · [中文](#中文)
 
 An Obsidian plugin that combines a **Kanban board** and a **calendar** for managing tasks across multiple projects. Tasks are plain Markdown files with YAML frontmatter, so everything stays portable, searchable, and version-controllable inside your vault.
+<img width="1289" height="1003" alt="TaskCalendar1" src="https://github.com/user-attachments/assets/9b49448e-b5d1-4c1a-8036-55c21762ddfc" />
+<img width="1276" height="1002" alt="TaskCalendar2" src="https://github.com/user-attachments/assets/ad464d39-d8df-426b-aafc-e0aa4a2a7a3c" />
 
 ---
 
