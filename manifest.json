@@ -1,0 +1,9 @@
+{
+  "id": "task-calendar",
+  "name": "TaskCalendar",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Kanban + calendar task view with project tabs.",
+  "author": "孙凡钧 (SUN FANJUN)",
+  "isDesktopOnly": false
+}
