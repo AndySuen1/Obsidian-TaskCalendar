@@ -121,7 +121,7 @@ const EN: Dict = {
   "modal.trash.confirm.restore.title": "Restore project",
   "modal.trash.confirm.restore.body": "Restore '{name}'? It will reappear in the tabs row.",
   "modal.trash.confirm.purge.title": "Permanently delete project",
-  "modal.trash.confirm.purge.body": "Permanently delete '{name}'? This cannot be undone. Tasks under this project will have their project field cleared (task files are kept).",
+  "modal.trash.confirm.purge.body": "Permanently delete '{name}'? This cannot be undone. All tasks under this project will be deleted along with the project.",
 
   "modal.deleteProject.title": "Delete project",
   "modal.deleteProject.body": "Delete '{name}'? It will move to trash; task files are preserved and can be restored or purged from the trash.",
@@ -275,7 +275,7 @@ const ZH: Dict = {
   "modal.trash.confirm.restore.title": "恢复项目",
   "modal.trash.confirm.restore.body": "恢复「{name}」？该项目将重新出现在标签栏。",
   "modal.trash.confirm.purge.title": "永久删除项目",
-  "modal.trash.confirm.purge.body": "永久删除「{name}」？该项目将无法恢复，其下任务的项目字段会被清空（任务文件保留）。",
+  "modal.trash.confirm.purge.body": "永久删除「{name}」？该项目将无法恢复，其下所有任务文件也会一并删除。",
 
   "modal.deleteProject.title": "删除项目",
   "modal.deleteProject.body": "删除「{name}」？项目会移入回收站，任务文件保留，可在回收站恢复或永久删除。",

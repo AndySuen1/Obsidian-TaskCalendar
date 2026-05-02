@@ -867,11 +867,12 @@ export class TaskCalendarView extends ItemView {
         await this.plugin.persist();
         this.render();
       },
-      // Purge: drop from trash AND clear `project:` on every task that referenced
-      // it. Task files themselves are preserved.
+      // Purge: drop from trash AND delete every task file that still references
+      // the project. The trash row is the user's final commit point — at this
+      // stage they want the project and its tasks gone for good.
       async (name) => {
         this.s.deletedProjects = this.s.deletedProjects.filter((p) => p !== name);
-        await this.plugin.store.clearProject(name);
+        await this.plugin.store.deleteProjectTasks(name);
         await this.plugin.persist();
         this.render();
       },

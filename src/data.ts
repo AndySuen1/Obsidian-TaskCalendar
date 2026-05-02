@@ -259,9 +259,11 @@ export class TaskStore {
     if (file instanceof TFile) await this.app.vault.delete(file);
   }
 
-  async clearProject(project: string): Promise<void> {
+  // Delete every task file whose `project:` field matches `project`. Used when
+  // permanently purging a soft-deleted project from the trash.
+  async deleteProjectTasks(project: string): Promise<void> {
     for (const t of this.list()) {
-      if (t.project === project) await this.setProject(t.path, "");
+      if (t.project === project) await this.deleteTask(t.path);
     }
   }
 
