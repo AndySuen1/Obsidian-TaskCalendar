@@ -48,6 +48,30 @@ export class TaskStore {
     return path.startsWith(this.folder + "/") && path.endsWith(".md");
   }
 
+  private taskDir(project: string, status: TaskStatus): string {
+    return `${this.folder}/${sanitizeFolderName(project)}/${status}`;
+  }
+
+  // Move a task file into the <folder>/<project>/<status>/ subdir when its
+  // project or status changes. Uses fileManager.renameFile so wiki-links
+  // pointing at this task auto-update. No-op when already in the right place.
+  private async relocateIfNeeded(file: TFile, project: string, status: TaskStatus): Promise<void> {
+    const dir = this.taskDir(project, status);
+    let target = `${dir}/${file.name}`;
+    if (file.path === target) return;
+    await this.ensureFolder(dir);
+    if (await this.app.vault.adapter.exists(target)) {
+      const dot = file.name.lastIndexOf(".");
+      const stem = dot > 0 ? file.name.slice(0, dot) : file.name;
+      const ext = dot > 0 ? file.name.slice(dot) : "";
+      for (let i = 2; ; i++) {
+        const candidate = `${dir}/${stem}-${i}${ext}`;
+        if (!(await this.app.vault.adapter.exists(candidate))) { target = candidate; break; }
+      }
+    }
+    await this.app.fileManager.renameFile(file, target);
+  }
+
   private async parseFile(file: TFile): Promise<Task | null> {
     let content: string;
     try { content = await this.app.vault.read(file); } catch { return null; }
@@ -147,11 +171,13 @@ export class TaskStore {
   async setStatus(path: string, status: TaskStatus): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) return;
+    const prev = this.tasks.get(path);
     await this.app.fileManager.processFrontMatter(file, (fm) => {
       const oldStatus = fm.status;
       fm.status = status;
       this.applyCompletedField(fm, oldStatus, status);
     });
+    await this.relocateIfNeeded(file, prev?.project ?? "", status);
   }
 
   async setTitle(path: string, title: string): Promise<void> {
@@ -191,6 +217,7 @@ export class TaskStore {
       if (v.discord) fm.discord = v.discord; else delete fm.discord;
       this.applyCompletedField(fm, oldStatus, v.status);
     });
+    await this.relocateIfNeeded(file, v.project, v.status);
   }
 
   async setPriority(path: string, priority: Priority): Promise<void> {
@@ -251,7 +278,9 @@ export class TaskStore {
   async setProject(path: string, project: string): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) return;
+    const prev = this.tasks.get(path);
     await this.app.fileManager.processFrontMatter(file, (fm) => { fm.project = project; });
+    await this.relocateIfNeeded(file, project, prev?.status ?? "none");
   }
 
   async deleteTask(path: string): Promise<void> {
@@ -285,10 +314,11 @@ export class TaskStore {
     endTime?: string | null;
     discord?: string | null;
   }): Promise<TFile | null> {
-    await this.ensureFolder(this.folder);
+    const dir = this.taskDir(opts.project, opts.status);
+    await this.ensureFolder(dir);
     const slug = slugify(opts.title) || "task";
     const id = randomHex(8);
-    const path = `${this.folder}/${slug}-${id}.md`;
+    const path = `${dir}/${slug}-${id}.md`;
     const fm: Record<string, unknown> = {
       title: opts.title,
       status: opts.status,
@@ -320,6 +350,14 @@ export class TaskStore {
       }
     }
   }
+}
+
+// Make a project name safe to use as a folder segment. CJK is fine on
+// Windows/macOS/Linux + Obsidian, so it's kept as-is; only the chars Windows
+// disallows in filenames are replaced. Empty → "Default".
+function sanitizeFolderName(name: string): string {
+  const cleaned = name.replace(/[\\/:*?"<>|]+/g, "-").replace(/^\.+|\.+$/g, "").trim();
+  return cleaned || "Default";
 }
 
 function slugify(s: string): string {

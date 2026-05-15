@@ -51,7 +51,7 @@ An Obsidian plugin that combines a **Kanban board** and a **calendar** for manag
 
 ### Task file format
 
-Each task is a Markdown file under the **Tasks folder** (default `TaskCalendar/Tasks`). The plugin only picks up files tagged with `taskcalendar`:
+Each task is a Markdown file under the **Tasks folder** (default `TaskCalendar/Tasks`). Files are organized into `<TasksFolder>/<Project>/<Status>/` subfolders, and the plugin keeps them in sync — moving a card between columns or changing its project automatically relocates the file (wiki-links pointing at it follow along). Project names that contain Windows-illegal characters (`\ / : * ? " < > |`) get those chars replaced with `-`, and empty project names fall back to `Default`. The plugin only picks up files tagged with `taskcalendar`:
 
 ```markdown
 ---
@@ -152,7 +152,7 @@ MIT © sunfanjun (孙凡钧)
 
 ### 任务文件格式
 
-每条任务都是 **任务文件夹**（默认 `TaskCalendar/Tasks`）下的 Markdown 文件。插件只识别带有 `taskcalendar` 标签的文件：
+每条任务都是 **任务文件夹**（默认 `TaskCalendar/Tasks`）下的 Markdown 文件。文件按 `<任务文件夹>/<项目>/<状态>/` 的子目录结构组织，插件会自动维护：切换看板列或修改项目时，对应文件会自动移动到正确的子目录（指向该任务的 wiki 链接也会一并更新）。项目名中包含 Windows 不允许的字符（`\ / : * ? " < > |`）会被替换为 `-`，空项目名则回退为 `Default`。插件只识别带有 `taskcalendar` 标签的文件：
 
 ```markdown
 ---
